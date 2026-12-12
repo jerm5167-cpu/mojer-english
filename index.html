@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#13243a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MOJER ENGLISH">
+<title>MOJER ENGLISH</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172333;background:#f3f6f8}*{box-sizing:border-box}body{margin:0}header{background:linear-gradient(135deg,#13243a,#315b82);color:white;padding:28px 20px 24px;border-radius:0 0 24px 24px}.brand{font-size:12px;letter-spacing:3px}.hero{font-size:28px;font-weight:800;margin:10px 0 4px}.sub{color:#d5e1ed;font-size:13px}.wrap{max-width:650px;margin:auto;padding:16px 14px 40px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat,.panel{background:white;border:1px solid #e1e7ed;border-radius:16px;padding:14px}.stat b{display:block;font-size:22px}.stat span,.hint{font-size:12px;color:#697789}.panel{margin-top:12px}h2{font-size:17px;margin:0 0 12px}.line{display:flex;justify-content:space-between;align-items:center;gap:8px}.tag{font-size:11px;color:#315b82;background:#eaf1f7;padding:6px 9px;border-radius:20px}button,select,textarea{font:inherit}select{max-width:100%;padding:9px;border:1px solid #d8e0e7;border-radius:10px;background:white}button{border:0;border-radius:11px;padding:12px 14px;font-weight:700}.primary{background:#13243a;color:white}.secondary{background:#edf2f6;color:#13243a}.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}textarea{width:100%;min-height:110px;padding:13px;border:1px solid #cbd6df;border-radius:12px;font-size:16px;margin-top:8px}#feedback,#answer{display:none;margin-top:12px;padding:12px;border-radius:11px;font-size:14px;line-height:1.6}#feedback.good{display:block;background:#e9f6f0;color:#126346}#feedback.bad{display:block;background:#fff0ef;color:#9e3838}#answer{background:#f3f6f8}.bar{height:7px;background:#e8edf1;border-radius:8px;margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;background:#315b82;width:0}footer{text-align:center;color:#8b96a1;font-size:11px;padding:20px}
+</style></head>
+<body>
+<header><div class="brand">MOJER ENGLISH</div><div class="hero">Listen. Dictate. Improve.</div><div class="sub">A1 Beginner · American English · Daily practice</div></header>
+<main class="wrap">
+<section class="stats"><div class="stat"><b id="done">0</b><span>完成练习</span></div><div class="stat"><b id="accuracy">—</b><span>平均正确率</span></div><div class="stat"><b id="streak">0</b><span>连续全对</span></div></section>
+<section class="panel"><div class="line"><h2>今日听写 · Daily Dictation</h2><span class="tag">A1 基础</span></div><div class="line"><label class="hint" for="lesson">选择句子</label><select id="lesson"></select></div><div class="controls"><button class="primary" id="play">▶ 播放英文</button><button class="secondary" id="slow">🐢 慢速播放</button><button class="secondary" id="again">↻ 再听一次</button></div><p class="hint">先听，再输入英文。语音使用 iPhone / Safari 内置美式英语语音，无需 API Key。</p></section>
+<section class="panel"><h2>✍️ 写下你听到的内容</h2><textarea id="entry" placeholder="Type what you hear in English..." autocapitalize="off" autocomplete="off" spellcheck="false"></textarea><div class="controls"><button class="primary" id="check">检查答案</button><button class="secondary" id="show">显示答案</button><button class="secondary" id="next">下一题 →</button></div><div id="feedback" aria-live="polite"></div><div id="answer"></div></section>
+<section class="panel"><h2>📘 本题重点</h2><div class="hint" id="tip"></div><div class="bar"><i id="progress"></i></div><p class="hint" id="progressText"></p></section>
+<section class="panel"><h2>学习记录与说明</h2><p class="hint">练习进度保存在本机 Safari 浏览器。完成全部 10 题后可循环复习。评分按单词匹配度计算；标点和大小写不影响评分。语音由设备系统生成，具体音色取决于 iPhone 语言与语音设置。</p><button class="secondary" id="reset">重置本机学习记录</button></section>
+<footer>MOJER ENGLISH · Built for daily progress</footer></main>
+<script>
+const lessons=[
+["Hello, how are you?","你好，你好吗？","日常问候。注意 how are 连读。"],
+["My name is Anna.","我的名字叫安娜。","My name is... 用来介绍姓名。"],
+["I live in Singapore.","我住在新加坡。","live in + 城市或国家。"],
+["This is my friend.","这是我的朋友。","This is... 用来介绍人或物。"],
+["I like coffee.","我喜欢咖啡。","like 后面可以接名词。"],
+["What time is it?","现在几点了？","What time... 用来询问时间。"],
+["I want a glass of water.","我想要一杯水。","a glass of water = 一杯水。"],
+["Where is the bus station?","公交车站在哪里？","Where is...? 用来询问地点。"],
+["I go to work every day.","我每天去上班。","every day 表示每天；go to work 不加 the。"],
+["Thank you for your help.","谢谢你的帮助。","Thank you for... 后面可以接名词。"]
+];
+const $=id=>document.getElementById(id);let idx=0;
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d))}catch{return d}};
+let scores=read("mojer_scores",[]),done=new Set(read("mojer_done",[])),streak=read("mojer_streak",0);
+lessons.forEach((x,i)=>{let o=document.createElement("option");o.value=i;o.textContent=String(i+1).padStart(2,"0")+" · "+x[0];$("lesson").append(o)});
+function norm(s){return s.toLowerCase().replace(/[.,!?;:'"’]/g,"").replace(/\s+/g," ").trim()}
+function stats(){$("done").textContent=done.size;$("accuracy").textContent=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)+"%":"—";$("streak").textContent=streak;$("progress").style.width=done.size*10+"%";$("progressText").textContent="已完成 "+done.size+" / 10 题"}
+function render(){let x=lessons[idx];$("lesson").value=idx;$("entry").value="";$("feedback").className="";$("feedback").textContent="";$("feedback").style.display="none";$("answer").style.display="none";$("tip").textContent=x[2]+" 中文意思："+x[1];stats()}
+function speak(rate){if(!("speechSynthesis"in window)){alert("当前浏览器不支持语音合成，请使用最新版 Safari。");return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(lessons[idx][0]);u.lang="en-US";u.rate=rate;u.pitch=1;let v=speechSynthesis.getVoices().find(v=>v.lang==="en-US");if(v)u.voice=v;speechSynthesis.speak(u)}
+$("play").onclick=()=>speak(.9);$("slow").onclick=()=>speak(.68);$("again").onclick=()=>speak(.9);
+$("lesson").onchange=e=>{idx=+e.target.value;render()};
+function reveal(){$("answer").innerHTML="<b>正确答案：</b>"+lessons[idx][0]+"<br><b>中文：</b>"+lessons[idx][1];$("answer").style.display="block"}
+$("show").onclick=reveal;
+$("check").onclick=()=>{let input=norm($("entry").value),expected=norm(lessons[idx][0]);if(!input){$("feedback").className="bad";$("feedback").textContent="请先输入你听到的句子。";$("feedback").style.display="block";return}
+let a=expected.split(" "),b=input.split(" "),used=new Set(),match=0;b.forEach(w=>{let j=a.findIndex((x,i)=>x===w&&!used.has(i));if(j>=0){match++;used.add(j)}});let score=Math.round(match/Math.max(a.length,b.length)*100);scores.push(score);if(score===100){done.add(idx);streak++}else streak=0;
+localStorage.setItem("mojer_scores",JSON.stringify(scores));localStorage.setItem("mojer_done",JSON.stringify([...done]));localStorage.setItem("mojer_streak",JSON.stringify(streak));
+$("feedback").className=score===100?"good":"bad";$("feedback").textContent=score===100?"完全正确！做得很好！🎉":"单词匹配度："+score+"%。再听一次，检查拼写、顺序和遗漏。";$("feedback").style.display="block";reveal();stats()};
+$("next").onclick=()=>{idx=(idx+1)%lessons.length;render()};
+$("reset").onclick=()=>{if(confirm("确定清除本机的学习记录吗？")){["mojer_scores","mojer_done","mojer_streak"].forEach(k=>localStorage.removeItem(k));scores=[];done=new Set();streak=0;render()}};
+render();
+</script></body></html>
