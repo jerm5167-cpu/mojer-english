@@ -1,0 +1,10 @@
+{
+  "name": "MOJER ENGLISH",
+  "short_name": "MOJER",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f8",
+  "theme_color": "#13243a",
+  "lang": "zh-CN",
+  "description": "A1 English listening and dictation practice"
+}
